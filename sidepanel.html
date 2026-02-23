@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twitter Auto Post</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #15202b;
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #38444d;
+    }
+    
+    .header h1 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .logo {
+      font-size: 28px;
+    }
+    
+    /* 配置区块 */
+    .config-section {
+      background: #192734;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    
+    .config-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #8899a6;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .config-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    
+    .config-row:last-child {
+      margin-bottom: 0;
+    }
+    
+    .config-row label {
+      color: #8899a6;
+      font-size: 14px;
+    }
+    
+    .config-row input[type="text"],
+    .config-row input[type="password"],
+    .config-row input[type="number"],
+    .config-row select {
+      background: #15202b;
+      border: 1px solid #38444d;
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: #fff;
+      font-size: 14px;
+      width: 140px;
+    }
+    
+    .config-row input:focus,
+    .config-row select:focus {
+      outline: none;
+      border-color: #1da1f2;
+    }
+    
+    /* 复选框网格 */
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      background: #15202b;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .checkbox-item:hover {
+      background: #1c2938;
+    }
+    
+    .checkbox-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    
+    .checkbox-item span {
+      font-size: 13px;
+      color: #e7e9ea;
+    }
+    
+    /* 内容类型选择 */
+    .type-selector {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    
+    .type-btn {
+      flex: 1;
+      padding: 10px 8px;
+      background: #15202b;
+      border: 1px solid #38444d;
+      border-radius: 8px;
+      color: #8899a6;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    
+    .type-btn:hover {
+      border-color: #1da1f2;
+      color: #1da1f2;
+    }
+    
+    .type-btn.active {
+      background: #1da1f2;
+      border-color: #1da1f2;
+      color: #fff;
+    }
+    
+    .type-btn .type-icon {
+      font-size: 16px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    
+    /* 按钮 */
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 9999px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 12px;
+    }
+    
+    .btn-primary {
+      background: #1da1f2;
+      color: #fff;
+    }
+    
+    .btn-primary:hover {
+      background: #1a91da;
+    }
+    
+    .btn-primary:disabled {
+      background: #38444d;
+      color: #8899a6;
+      cursor: not-allowed;
+    }
+    
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #38444d;
+      color: #1da1f2;
+    }
+    
+    .btn-secondary:hover {
+      background: rgba(29, 161, 242, 0.1);
+    }
+    
+    .btn-stop {
+      background: #e0245e;
+      color: #fff;
+    }
+    
+    .btn-stop:hover {
+      background: #c91c52;
+    }
+    
+    /* 运行状态 */
+    .running-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      background: rgba(29, 161, 242, 0.1);
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .running-indicator {
+      width: 8px;
+      height: 8px;
+      background: #17bf63;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    /* 统计 */
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .stat-card {
+      flex: 1;
+      background: #192734;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1da1f2;
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      color: #8899a6;
+      margin-top: 4px;
+    }
+    
+    /* 已保存帖子列表 */
+    .saved-posts {
+      background: #192734;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    
+    .saved-posts-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .saved-posts-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #8899a6;
+    }
+    
+    .saved-count {
+      font-size: 12px;
+      color: #1da1f2;
+      background: rgba(29, 161, 242, 0.1);
+      padding: 4px 8px;
+      border-radius: 12px;
+    }
+    
+    .post-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    .post-item {
+      background: #15202b;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    
+    .post-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .post-header:hover {
+      background: #1c2938;
+    }
+    
+    .post-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .post-type-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    
+    .post-type-tag.article {
+      background: #7856ff;
+      color: #fff;
+    }
+    
+    .post-type-tag.long {
+      background: #1da1f2;
+      color: #fff;
+    }
+    
+    .post-type-tag.short {
+      background: #17bf63;
+      color: #fff;
+    }
+    
+    .post-score {
+      font-size: 11px;
+      color: #ffad1f;
+    }
+    
+    .post-toggle {
+      color: #8899a6;
+      font-size: 12px;
+    }
+    
+    .post-content {
+      display: none;
+      padding: 0 12px 12px;
+      border-top: 1px solid #38444d;
+    }
+    
+    .post-content.expanded {
+      display: block;
+    }
+    
+    .post-text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #e7e9ea;
+      margin: 12px 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    
+    .post-source {
+      font-size: 12px;
+      color: #8899a6;
+      margin-bottom: 12px;
+    }
+    
+    .post-source a {
+      color: #1da1f2;
+      text-decoration: none;
+    }
+    
+    .post-source a:hover {
+      text-decoration: underline;
+    }
+    
+    .post-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .post-action-btn {
+      flex: 1;
+      padding: 8px;
+      background: #192734;
+      border: 1px solid #38444d;
+      border-radius: 6px;
+      color: #8899a6;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .post-action-btn:hover {
+      border-color: #1da1f2;
+      color: #1da1f2;
+    }
+    
+    .post-action-btn.delete:hover {
+      border-color: #e0245e;
+      color: #e0245e;
+    }
+    
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 24px;
+      color: #8899a6;
+    }
+    
+    .empty-state-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+    
+    /* 日志区域 */
+    .log-section {
+      background: #192734;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .log-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #8899a6;
+    }
+    
+    .log-clear {
+      font-size: 12px;
+      color: #1da1f2;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+    
+    .log-container {
+      max-height: 200px;
+      overflow-y: auto;
+      font-family: 'Consolas', monospace;
+      font-size: 12px;
+    }
+    
+    .log-entry {
+      padding: 4px 0;
+      border-bottom: 1px solid #38444d;
+    }
+    
+    .log-entry:last-child {
+      border-bottom: none;
+    }
+    
+    .log-time {
+      color: #657786;
+      margin-right: 8px;
+    }
+    
+    .log-info { color: #8899a6; }
+    .log-success { color: #17bf63; }
+    .log-warning { color: #ffad1f; }
+    .log-error { color: #e0245e; }
+    
+    /* Toast 通知 */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #192734;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      z-index: 1000;
+      animation: fadeInOut 2s ease;
+    }
+    
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+      85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="logo">📝</span>
+    <h1>Twitter Auto Post</h1>
+  </div>
+  
+  <!-- API 配置 -->
+  <div class="config-section">
+    <div class="config-title">🔑 API 配置</div>
+    <div class="config-row" style="flex-direction: column; align-items: stretch;">
+      <label style="margin-bottom: 8px;">Base URL</label>
+      <input type="text" id="api-base-url" placeholder="https://api.x.ai/v1" style="width: 100%;">
+    </div>
+    <div class="config-row" style="flex-direction: column; align-items: stretch; margin-top: 12px;">
+      <label style="margin-bottom: 8px;">API Key</label>
+      <input type="password" id="api-key" placeholder="sk-xxxxxxx" style="width: 100%;">
+    </div>
+    <div class="config-row" style="flex-direction: column; align-items: stretch; margin-top: 12px;">
+      <label style="margin-bottom: 8px;">模型</label>
+      <select id="api-model" style="width: 100%;">
+        <option value="grok-4.1-fast">Grok 4.1 Fast</option>
+        <option value="grok-4">Grok 4</option>
+        <option value="gpt-5.2-2025-12-11">GPT-5.2</option>
+        <option value="claude-sonnet-4">Claude Sonnet 4</option>
+        <option value="gemini-3-pro-preview">Gemini 3 Pro Preview</option>
+      </select>
+    </div>
+    <button class="btn btn-secondary" id="test-api-btn" style="margin-top: 12px;">
+      测试 API 连接
+    </button>
+    <div id="api-test-result" style="margin-top: 8px; font-size: 12px;"></div>
+  </div>
+  
+  <!-- 内容分类 -->
+  <div class="config-section">
+    <div class="config-title">📂 内容分类</div>
+    <div class="checkbox-grid" id="category-grid">
+      <label class="checkbox-item">
+        <input type="checkbox" name="category" value="web3" checked>
+        <span>🪙 Web3/加密货币</span>
+      </label>
+      <label class="checkbox-item">
+        <input type="checkbox" name="category" value="tech" checked>
+        <span>💻 科技/AI</span>
+      </label>
+      <label class="checkbox-item">
+        <input type="checkbox" name="category" value="finance" checked>
+        <span>📈 经济/金融</span>
+      </label>
+      <label class="checkbox-item">
+        <input type="checkbox" name="category" value="news" checked>
+        <span>📰 时事/新闻</span>
+      </label>
+      <label class="checkbox-item">
+        <input type="checkbox" name="category" value="gaming">
+        <span>🎮 游戏/电竞</span>
+      </label>
+      <label class="checkbox-item">
+        <input type="checkbox" name="category" value="entertainment">
+        <span>🎬 娱乐/明星</span>
+      </label>
+      <label class="checkbox-item">
+        <input type="checkbox" name="category" value="sports">
+        <span>⚽ 体育/运动</span>
+      </label>
+      <label class="checkbox-item">
+        <input type="checkbox" name="category" value="lifestyle">
+        <span>🌟 生活/日常</span>
+      </label>
+    </div>
+  </div>
+  
+  <!-- 语言过滤 -->
+  <div class="config-section">
+    <div class="config-title">🌐 扫描语言（收集这些语言的热门帖）</div>
+    <div class="checkbox-grid" id="language-grid">
+      <label class="checkbox-item">
+        <input type="checkbox" name="language" value="zh" checked>
+        <span>🇨🇳 中文</span>
+      </label>
+      <label class="checkbox-item">
+        <input type="checkbox" name="language" value="ja" checked>
+        <span>🇯🇵 日文</span>
+      </label>
+      <label class="checkbox-item">
+        <input type="checkbox" name="language" value="en" checked>
+        <span>🇺🇸 英文</span>
+      </label>
+    </div>
+  </div>
+  
+  <!-- 搜索设置 -->
+  <div class="config-section">
+    <div class="config-title">🔍 搜索设置</div>
+    <div class="config-row" style="flex-direction: column; align-items: stretch;">
+      <label style="margin-bottom: 8px;">搜索关键词（多个用逗号分隔）</label>
+      <input type="text" id="search-keywords" placeholder="Bitcoin, AI, 仮想通貨" style="width: 100%;">
+    </div>
+    <div class="config-row" style="margin-top: 12px;">
+      <label>最低点赞数</label>
+      <input type="number" id="min-likes" value="100" min="0" style="width: 100px;">
+    </div>
+    <div class="config-row">
+      <label>最低转发数</label>
+      <input type="number" id="min-retweets" value="20" min="0" style="width: 100px;">
+    </div>
+    <div class="config-row">
+      <label>搜索语言</label>
+      <select id="search-lang" style="width: 100px;">
+        <option value="">全部</option>
+        <option value="ja">日文</option>
+        <option value="zh">中文</option>
+        <option value="en">英文</option>
+      </select>
+    </div>
+    <div class="config-row">
+      <label>排序方式</label>
+      <select id="search-sort" style="width: 100px;">
+        <option value="top">热门</option>
+        <option value="live">最新</option>
+      </select>
+    </div>
+    <div class="config-row">
+      <label>
+        <input type="checkbox" id="exclude-replies" checked>
+        排除回复（只看原创）
+      </label>
+    </div>
+    <button class="btn btn-secondary" id="open-search-btn" style="margin-top: 12px;">
+      🔍 打开搜索页面
+    </button>
+    <div style="font-size: 11px; color: #8899a6; margin-top: 8px;">
+      点击后会在 Twitter 打开搜索结果，然后点击「开始收集」
+    </div>
+  </div>
+  
+  <!-- 手动输入 URL -->
+  <div class="config-section">
+    <div class="config-title">🔗 手动转换推文</div>
+    <div class="config-row" style="flex-direction: column; align-items: stretch;">
+      <label style="margin-bottom: 8px;">输入推文 URL</label>
+      <input type="text" id="manual-url" placeholder="https://x.com/username/status/123456789" style="width: 100%;">
+    </div>
+    <button class="btn btn-primary" id="convert-url-btn" style="margin-top: 12px;">
+      ✨ 转换并保存
+    </button>
+    <div id="convert-result" style="margin-top: 8px; font-size: 12px;"></div>
+  </div>
+  
+  <!-- 输出类型选择 -->
+  <div class="config-section">
+    <div class="config-title">✍️ 生成类型（输出日语帖子格式）</div>
+    <div class="type-selector">
+      <button class="type-btn" data-type="article">
+        <span class="type-icon">📄</span>
+        Articles
+      </button>
+      <button class="type-btn active" data-type="long">
+        <span class="type-icon">📝</span>
+        长文
+      </button>
+      <button class="type-btn" data-type="short">
+        <span class="type-icon">💬</span>
+        短文
+      </button>
+    </div>
+    <div style="font-size: 11px; color: #8899a6; margin-top: 8px;">
+      权重：Articles > 长文 > 短文
+    </div>
+  </div>
+  
+  <!-- 质量阈值 -->
+  <div class="config-section">
+    <div class="config-title">⚙️ 质量设置</div>
+    <div class="config-row" style="flex-direction: column; align-items: stretch;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <label>质量阈值</label>
+        <span id="threshold-value" style="color: #1da1f2; font-weight: bold;">80</span>
+      </div>
+      <input type="range" id="quality-threshold" value="80" min="50" max="95" step="5" style="width: 100%;">
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: #8899a6; margin-top: 4px;">
+        <span>50 (宽松)</span>
+        <span>80 (推荐)</span>
+        <span>95 (严格)</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 启动按钮 -->
+  <button class="btn btn-primary" id="start-btn">
+    🚀 开始收集热门帖子
+  </button>
+  <button class="btn btn-stop" id="stop-btn" style="display: none;">
+    ⏹ 停止收集
+  </button>
+  
+  <!-- 运行状态 -->
+  <div class="running-status" id="running-status" style="display: none;">
+    <div class="running-indicator"></div>
+    <span>正在扫描热门帖子...</span>
+  </div>
+  
+  <!-- 统计 -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value" id="stat-scanned">0</div>
+      <div class="stat-label">已扫描</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-saved">0</div>
+      <div class="stat-label">已保存</div>
+    </div>
+  </div>
+  
+  <!-- 已保存帖子 -->
+  <div class="saved-posts">
+    <div class="saved-posts-header">
+      <span class="saved-posts-title">📋 已保存帖子</span>
+      <span class="saved-count" id="saved-count">0/20</span>
+    </div>
+    <div class="post-list" id="post-list">
+      <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <div>暂无保存的帖子</div>
+        <div style="font-size: 11px; margin-top: 4px;">开始收集后，符合条件的帖子将显示在这里</div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 日志 -->
+  <div class="log-section">
+    <div class="log-header">
+      <span class="log-title">📋 运行日志</span>
+      <button class="log-clear" id="clear-log">清空</button>
+    </div>
+    <div class="log-container" id="log-container"></div>
+  </div>
+  
+  <script src="sidepanel.js"></script>
+</body>
+</html>

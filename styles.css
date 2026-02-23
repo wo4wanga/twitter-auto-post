@@ -1,0 +1,74 @@
+/* Twitter Auto Post - Content Script Styles */
+
+/* 通知样式 */
+.auto-post-notification {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  background: linear-gradient(135deg, #1da1f2 0%, #0d8ecf 100%);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 10000;
+  box-shadow: 0 4px 20px rgba(29, 161, 242, 0.4);
+  animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s;
+  max-width: 300px;
+}
+
+.auto-post-notification.success {
+  background: linear-gradient(135deg, #17bf63 0%, #12a854 100%);
+  box-shadow: 0 4px 20px rgba(23, 191, 99, 0.4);
+}
+
+.auto-post-notification.warning {
+  background: linear-gradient(135deg, #ffad1f 0%, #e09800 100%);
+  box-shadow: 0 4px 20px rgba(255, 173, 31, 0.4);
+}
+
+.auto-post-notification.error {
+  background: linear-gradient(135deg, #e0245e 0%, #c91c52 100%);
+  box-shadow: 0 4px 20px rgba(224, 36, 94, 0.4);
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* 高亮处理中的推文 */
+.auto-post-processing {
+  outline: 2px solid #1da1f2 !important;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+/* 已处理的推文标记 */
+.auto-post-processed::after {
+  content: '✓ 已收集';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #17bf63;
+  color: white;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
